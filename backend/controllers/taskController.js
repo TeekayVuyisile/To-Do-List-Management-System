@@ -1,4 +1,5 @@
-import { query } from '../config/database.js';
+import { TodoList } from '../models/TodoList.js';
+import { Task } from '../models/Task.js';
 
 // Create new task
 export const createTask = async (req, res) => {
@@ -8,26 +9,34 @@ export const createTask = async (req, res) => {
     const userId = req.user.id;
 
     // Verify todo list belongs to user
-    const verifyResult = await query(
-      'SELECT id FROM todo_lists WHERE id = $1 AND user_id = $2',
-      [todoListId, userId]
-    );
+    const todoList = await TodoList.findById(todoListId, userId);
 
-    if (verifyResult.rows.length === 0) {
+    if (!todoList) {
       return res.status(404).json({
         success: false,
         message: 'Todo list not found',
       });
     }
 
-    const result = await query(
-      `INSERT INTO tasks (todo_list_id, title, description, deadline_date) 
-       VALUES ($1, $2, $3, $4) 
-       RETURNING id, title, description, is_completed, is_failed, deadline_date, created_at`,
-      [todoListId, title, description, deadlineDate]
-    );
+    // Validate deadline
+    if (deadlineDate && todoList.deadline_date) {
+      const taskDeadline = new Date(deadlineDate);
+      const todoDeadline = new Date(todoList.deadline_date);
+      
+      if (taskDeadline > todoDeadline) {
+        return res.status(400).json({
+          success: false,
+          message: `Task deadline cannot exceed todo list deadline (${todoDeadline.toLocaleDateString()})`,
+        });
+      }
+    }
 
-    const task = result.rows[0];
+    const task = await Task.create({
+      todoListId,
+      title,
+      description,
+      deadlineDate
+    });
 
     res.status(201).json({
       success: true,
@@ -61,33 +70,29 @@ export const updateTask = async (req, res) => {
     const userId = req.user.id;
 
     // Verify task belongs to user
-    const verifyResult = await query(
-      `SELECT t.id 
-       FROM tasks t 
-       JOIN todo_lists tl ON t.todo_list_id = tl.id 
-       WHERE t.id = $1 AND tl.user_id = $2`,
-      [taskId, userId]
-    );
+    const taskData = await Task.findById(taskId, userId);
 
-    if (verifyResult.rows.length === 0) {
+    if (!taskData) {
       return res.status(404).json({
         success: false,
         message: 'Task not found',
       });
     }
 
-    const result = await query(
-      `UPDATE tasks 
-       SET title = COALESCE($1, title), 
-           description = COALESCE($2, description),
-           deadline_date = COALESCE($3, deadline_date),
-           updated_at = CURRENT_TIMESTAMP 
-       WHERE id = $4 
-       RETURNING id, title, description, is_completed, is_failed, deadline_date, created_at`,
-      [title, description, deadlineDate, taskId]
-    );
+    // Validate deadline against TodoList deadline
+    if (deadlineDate && taskData.todo_deadline) {
+      const taskDeadline = new Date(deadlineDate);
+      const todoDeadline = new Date(taskData.todo_deadline);
+      
+      if (taskDeadline > todoDeadline) {
+        return res.status(400).json({
+          success: false,
+          message: `Task deadline cannot exceed todo list deadline (${todoDeadline.toLocaleDateString()})`,
+        });
+      }
+    }
 
-    const task = result.rows[0];
+    const task = await Task.update(taskId, { title, description, deadlineDate });
 
     res.json({
       success: true,
@@ -121,31 +126,16 @@ export const toggleTaskCompletion = async (req, res) => {
     const userId = req.user.id;
 
     // Verify task belongs to user
-    const verifyResult = await query(
-      `SELECT t.id 
-       FROM tasks t 
-       JOIN todo_lists tl ON t.todo_list_id = tl.id 
-       WHERE t.id = $1 AND tl.user_id = $2`,
-      [taskId, userId]
-    );
+    const taskExists = await Task.findById(taskId, userId);
 
-    if (verifyResult.rows.length === 0) {
+    if (!taskExists) {
       return res.status(404).json({
         success: false,
         message: 'Task not found',
       });
     }
 
-    const result = await query(
-      `UPDATE tasks 
-       SET is_completed = $1, 
-           updated_at = CURRENT_TIMESTAMP 
-       WHERE id = $2 
-       RETURNING id, title, description, is_completed, is_failed, deadline_date, created_at`,
-      [isCompleted, taskId]
-    );
-
-    const task = result.rows[0];
+    const task = await Task.toggleCompletion(taskId, isCompleted);
 
     res.json({
       success: true,
@@ -178,22 +168,16 @@ export const deleteTask = async (req, res) => {
     const userId = req.user.id;
 
     // Verify task belongs to user
-    const verifyResult = await query(
-      `SELECT t.id 
-       FROM tasks t 
-       JOIN todo_lists tl ON t.todo_list_id = tl.id 
-       WHERE t.id = $1 AND tl.user_id = $2`,
-      [taskId, userId]
-    );
+    const taskExists = await Task.findById(taskId, userId);
 
-    if (verifyResult.rows.length === 0) {
+    if (!taskExists) {
       return res.status(404).json({
         success: false,
         message: 'Task not found',
       });
     }
 
-    await query('DELETE FROM tasks WHERE id = $1', [taskId]);
+    await Task.delete(taskId);
 
     res.json({
       success: true,

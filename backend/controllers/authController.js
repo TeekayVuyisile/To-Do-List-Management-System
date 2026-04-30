@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { query } from '../config/database.js';
+import { User } from '../models/User.js';
 
 // Generate JWT Token
 const generateToken = (userId) => {
@@ -15,12 +15,9 @@ export const register = async (req, res) => {
     const { username, email, password, firstName, lastName } = req.body;
 
     // Check if user already exists
-    const existingUser = await query(
-      'SELECT id FROM users WHERE email = $1 OR username = $2',
-      [email, username]
-    );
+    const existingUser = await User.findByEmailOrUsername(email, username);
 
-    if (existingUser.rows.length > 0) {
+    if (existingUser) {
       return res.status(409).json({
         success: false,
         message: 'User with this email or username already exists',
@@ -32,14 +29,13 @@ export const register = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, saltRounds);
 
     // Insert new user
-    const result = await query(
-      `INSERT INTO users (username, email, password_hash, first_name, last_name) 
-       VALUES ($1, $2, $3, $4, $5) 
-       RETURNING id, username, email, first_name, last_name, created_at`,
-      [username, email, passwordHash, firstName, lastName]
-    );
-
-    const user = result.rows[0];
+    const user = await User.create({
+      username,
+      email,
+      passwordHash,
+      firstName,
+      lastName
+    });
 
     // Generate token
     const token = generateToken(user.id);
@@ -74,19 +70,14 @@ export const login = async (req, res) => {
     const { email, password } = req.body;
 
     // Find user by email
-    const result = await query(
-      'SELECT id, username, email, password_hash, first_name, last_name FROM users WHERE email = $1',
-      [email]
-    );
+    const user = await User.findByEmail(email);
 
-    if (result.rows.length === 0) {
+    if (!user) {
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password',
       });
     }
-
-    const user = result.rows[0];
 
     // Verify password
     const isPasswordValid = await bcrypt.compare(password, user.password_hash);
@@ -127,12 +118,14 @@ export const login = async (req, res) => {
 // Get current user profile
 export const getProfile = async (req, res) => {
   try {
-    const result = await query(
-      'SELECT id, username, email, first_name, last_name, created_at FROM users WHERE id = $1',
-      [req.user.id]
-    );
+    const user = await User.findById(req.user.id);
 
-    const user = result.rows[0];
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
 
     res.json({
       success: true,
@@ -162,17 +155,7 @@ export const updateProfile = async (req, res) => {
     const { firstName, lastName } = req.body;
     const userId = req.user.id;
 
-    const result = await query(
-      `UPDATE users 
-       SET first_name = COALESCE($1, first_name), 
-           last_name = COALESCE($2, last_name),
-           updated_at = CURRENT_TIMESTAMP 
-       WHERE id = $3 
-       RETURNING id, username, email, first_name, last_name, created_at`,
-      [firstName, lastName, userId]
-    );
-
-    const user = result.rows[0];
+    const user = await User.update(userId, { firstName, lastName });
 
     res.json({
       success: true,

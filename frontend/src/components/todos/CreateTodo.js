@@ -41,41 +41,26 @@ const CreateTodo = () => {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  console.log('Form submitted with data:', formData);
-  
-  // Prepare data for backend - convert empty strings to undefined
-  const dataToSend = {
-    title: formData.title,
-    description: formData.description || undefined,
-    deadlineDate: formData.deadlineDate ? formData.deadlineDate : undefined
+    e.preventDefault();
+    
+    const dataToSend = {
+      title: formData.title,
+      description: formData.description || undefined,
+      deadlineDate: formData.deadlineDate ? formData.deadlineDate : undefined
+    };
+    
+    try {
+      const newTodo = await createTodo(dataToSend);
+      
+      if (newTodo && newTodo.id) {
+        navigate(`/todos/${newTodo.id}`);
+      } else {
+        navigate('/todos');
+      }
+    } catch (error) {
+      console.error('Failed to create todo:', error);
+    }
   };
-  
-  console.log('Data being sent to backend:', dataToSend);
-  
-  try {
-    console.log('Calling createTodo function...');
-    const newTodo = await createTodo(dataToSend);
-    console.log('CreateTodo component - todo created:', newTodo);
-    
-    if (newTodo && newTodo.id) {
-      console.log('Navigating to todo:', newTodo.id);
-      navigate(`/todos/${newTodo.id}`);
-    } else {
-      console.error('Todo created but no ID returned. NewTodo:', newTodo);
-      navigate('/todos');
-    }
-  } catch (error) {
-    console.error('CreateTodo component - error:', error);
-    
-    if (error.response?.data?.errors) {
-      console.error('VALIDATION ERRORS DETAILS:');
-      error.response.data.errors.forEach(err => {
-        console.error(`Field: ${err.path}, Error: ${err.msg}, Value: ${err.value}`);
-      });
-    }
-  }
-};
   return (
     <div className="container py-5">
       <div className="row justify-content-center">

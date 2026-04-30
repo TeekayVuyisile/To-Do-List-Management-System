@@ -13,8 +13,12 @@ const Register = () => {
   });
   const [loading, setLoading] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
-  const { register, error } = useAuth();
+  const { register, error, setError } = useAuth();
   const navigate = useNavigate();
+
+  React.useEffect(() => {
+    setError(null);
+  }, [setError]);
 
   const handleChange = (e) => {
     setFormData({

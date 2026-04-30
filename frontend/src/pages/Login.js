@@ -8,8 +8,12 @@ const Login = () => {
     password: ''
   });
   const [loading, setLoading] = useState(false);
-  const { login, error } = useAuth();
+  const { login, error, setError } = useAuth();
   const navigate = useNavigate();
+
+  React.useEffect(() => {
+    setError(null);
+  }, [setError]);
 
   const handleChange = (e) => {
     setFormData({

@@ -53,19 +53,13 @@ export const TodoProvider = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-      console.log('TodoContext: Creating todo with data:', todoData);
-      
       const newTodo = await todoService.createTodo(todoData);
-      console.log('TodoContext: Service returned:', newTodo);
-      
       if (!newTodo) {
-        throw new Error('Todo service returned undefined - check network request');
+        throw new Error('Todo service returned undefined');
       }
-      
       setTodos(prev => [newTodo, ...prev]);
       return newTodo;
     } catch (error) {
-      console.error('TodoContext: Create todo failed:', error);
       const errorMessage = error.response?.data?.message || error.message || 'Failed to create todo';
       setError(errorMessage);
       throw new Error(errorMessage);
@@ -79,8 +73,8 @@ export const TodoProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const updatedTodo = await todoService.updateTodo(id, todoData);
-      setTodos(prev => prev.map(todo => todo.id === id ? updatedTodo : todo));
-      if (currentTodo && currentTodo.id === id) {
+      setTodos(prev => prev.map(todo => todo.id == id ? updatedTodo : todo));
+      if (currentTodo && currentTodo.id == id) {
         setCurrentTodo(updatedTodo);
       }
       return updatedTodo;
@@ -98,8 +92,8 @@ export const TodoProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       await todoService.deleteTodo(id);
-      setTodos(prev => prev.filter(todo => todo.id !== id));
-      if (currentTodo && currentTodo.id === id) {
+      setTodos(prev => prev.filter(todo => todo.id != id));
+      if (currentTodo && currentTodo.id == id) {
         setCurrentTodo(null);
       }
     } catch (error) {
@@ -116,7 +110,7 @@ export const TodoProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const newTask = await todoService.createTask(todoListId, taskData);
-      if (currentTodo && currentTodo.id === todoListId) {
+      if (currentTodo && currentTodo.id == todoListId) {
         setCurrentTodo(prev => ({
           ...prev,
           tasks: [...prev.tasks, newTask]
@@ -142,7 +136,7 @@ export const TodoProvider = ({ children }) => {
         setCurrentTodo(prev => ({
           ...prev,
           tasks: prev.tasks.map(task => 
-            task.id === taskId ? updatedTask : task
+            task.id == taskId ? updatedTask : task
           )
         }));
       }
@@ -166,7 +160,7 @@ export const TodoProvider = ({ children }) => {
         setCurrentTodo(prev => ({
           ...prev,
           tasks: prev.tasks.map(task => 
-            task.id === taskId ? updatedTask : task
+            task.id == taskId ? updatedTask : task
           )
         }));
       }
@@ -189,7 +183,7 @@ export const TodoProvider = ({ children }) => {
       if (currentTodo) {
         setCurrentTodo(prev => ({
           ...prev,
-          tasks: prev.tasks.filter(task => task.id !== taskId)
+          tasks: prev.tasks.filter(task => task.id != taskId)
         }));
       }
       await getTodos();

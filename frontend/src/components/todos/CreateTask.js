@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTodos } from '../../context/TodoContext';
 
 const CreateTask = ({ todoListId, onSuccess, onCancel }) => {
-  const { createTask, loading } = useTodos();
+  const { createTask, currentTodo, loading } = useTodos();
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -31,8 +31,16 @@ const CreateTask = ({ todoListId, onSuccess, onCancel }) => {
       newErrors.title = 'Task title is required';
     }
 
-    if (formData.deadlineDate && new Date(formData.deadlineDate) < new Date()) {
-      newErrors.deadlineDate = 'Deadline cannot be in the past';
+    if (formData.deadlineDate) {
+      const selectedDate = new Date(formData.deadlineDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (selectedDate < today) {
+        newErrors.deadlineDate = 'Deadline cannot be in the past';
+      } else if (currentTodo?.deadlineDate && selectedDate > new Date(currentTodo.deadlineDate)) {
+        newErrors.deadlineDate = `Task deadline cannot exceed todo list deadline (${new Date(currentTodo.deadlineDate).toLocaleDateString()})`;
+      }
     }
 
     setErrors(newErrors);
@@ -53,8 +61,6 @@ const CreateTask = ({ todoListId, onSuccess, onCancel }) => {
         description: formData.description || undefined,
         deadlineDate: formData.deadlineDate ? formData.deadlineDate : undefined
       };
-      
-      console.log('Creating task with data:', dataToSend);
       
       await createTask(todoListId, dataToSend);
       setFormData({ title: '', description: '', deadlineDate: '' });
@@ -122,8 +128,13 @@ const CreateTask = ({ todoListId, onSuccess, onCancel }) => {
             {errors.deadlineDate && (
               <div className="invalid-feedback">{errors.deadlineDate}</div>
             )}
-            <div className="form-text">
-              Set a deadline for this task (optional). Tasks will be marked as failed if not completed by the deadline.
+            <div className="form-text text-muted small">
+              {currentTodo?.deadlineDate && (
+                <span className="d-block mb-1">
+                  Todo List Deadline: <strong>{new Date(currentTodo.deadlineDate).toLocaleDateString()}</strong>
+                </span>
+              )}
+              Set a deadline for this task (optional).
             </div>
           </div>
 

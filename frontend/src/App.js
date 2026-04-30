@@ -17,8 +17,6 @@ import PrivateRoute from './components/common/PrivateRoute';
 import './styles/App.css';
 
 function App() {
-  console.log('All components loaded successfully');
-  
   return (
     <AuthProvider>
       <TodoProvider>

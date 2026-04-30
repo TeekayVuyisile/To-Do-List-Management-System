@@ -1,70 +1,112 @@
-# Getting Started with Create React App
+# TodoApp - Full Stack Task Management System
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A robust, modern task management application built with the PERN stack (PostgreSQL, Express, React, Node.js). This application features secure user authentication, real-time state synchronization, and hierarchical task management.
 
-## Available Scripts
+## 🚀 Features
 
-In the project directory, you can run:
+- **User Authentication:** Secure registration and login using JWT (JSON Web Tokens) and bcrypt password hashing.
+- **Hierarchical Structure:** Organize tasks into Todo Lists for better project management.
+- **Real-time Updates:** Seamless UI updates without page refreshes thanks to React Context and optimized state management.
+- **Smart Validation:** 
+  - Cross-entity deadline validation (Task deadlines cannot exceed Todo List deadlines).
+  - Secure input handling on both Frontend and Backend.
+- **Responsive Design:** Fully responsive UI built with Bootstrap 5, optimized for mobile and desktop.
+- **Automated Tracking:** Tasks are automatically marked as "Failed" if they pass their deadline without being completed (supported by PostgreSQL triggers).
 
-### `npm start`
+## 🛠️ Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Frontend:** React 18, React Router 6, Axios, Bootstrap 5.
+- **Backend:** Node.js, Express, PostgreSQL.
+- **Security:** JWT, Helmet, CORS, Express Rate Limit, bcryptjs.
+- **Database:** PostgreSQL with raw SQL queries optimized for performance.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## 📋 Prerequisites
 
-### `npm test`
+- [Node.js](https://nodejs.org/) (v16 or higher)
+- [PostgreSQL](https://www.postgresql.org/) (v14 or higher)
+- npm or yarn
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## ⚙️ Installation & Setup
 
-### `npm run build`
+### 1. Clone the Repository
+```bash
+git clone <repository-url>
+cd todo-app
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### 2. Database Setup
+1. Create a new PostgreSQL database named `todo_app`.
+2. Run the initialization script provided in `backend/schema.sql`:
+   ```bash
+   psql -d todo_app -f backend/schema.sql
+   ```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### 3. Backend Configuration
+Navigate to the `backend` directory and install dependencies:
+```bash
+cd backend
+npm install
+```
+Create a `.env` file in the `backend` folder (refer to `.env.example`):
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=todo_app
+DB_USER=your_postgres_user
+DB_PASSWORD=your_postgres_password
+JWT_SECRET=your_jwt_secret_key
+JWT_EXPIRES_IN=7d
+PORT=5000
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### 4. Frontend Configuration
+Navigate to the `frontend` directory and install dependencies:
+```bash
+cd ../frontend
+npm install
+```
 
-### `npm run eject`
+## 🏃‍♂️ Running the Application
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+You can start both the frontend and backend simultaneously from the root directory:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+# From the project root
+npm run dev
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+- **Frontend:** [http://localhost:3000](http://localhost:3000)
+- **Backend:** [http://localhost:5000](http://localhost:5000)
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## 📂 Project Structure
 
-## Learn More
+```text
+todo-app/
+├── backend/
+│   ├── config/         # Database and Auth configurations
+│   ├── controllers/    # Request handlers (MVC - Controller)
+│   ├── middleware/     # Auth, Error, and Validation middleware
+│   ├── models/         # Database logic (MVC - Model)
+│   ├── routes/         # API Route definitions
+│   └── schema.sql      # Database schema and triggers
+├── frontend/
+│   ├── public/         # Static assets
+│   └── src/
+│       ├── components/ # Reusable UI components
+│       ├── context/    # Global State (Auth & Todo)
+│       ├── pages/      # Route-level components
+│       ├── services/   # API abstraction (Axios)
+│       └── styles/     # Global and component CSS
+└── package.json        # Root scripts for orchestration
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## 🛡️ Security Best Practices Implemented
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **Environment Separation:** All sensitive credentials (DB, JWT) are stored in `.env` files.
+- **HTTP Headers:** Secured with `helmet` to prevent common web vulnerabilities.
+- **Rate Limiting:** Protects the API against brute-force and DDoS attacks.
+- **Password Safety:** No plain-text passwords; all are hashed using 12-round bcrypt salt.
 
-### Code Splitting
+## 📄 License
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+This project is licensed under the ISC License.
